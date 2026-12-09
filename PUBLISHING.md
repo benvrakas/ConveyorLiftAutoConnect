@@ -103,7 +103,7 @@ suggestions below are from the original mod.
 
 ### Name
 
-Conveyor Lift Auto-Connect Plus
+Better Vertical Auto-Connect
 
 ### Short description
 

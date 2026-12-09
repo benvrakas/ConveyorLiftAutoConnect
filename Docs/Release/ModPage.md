@@ -1,8 +1,8 @@
-<!-- ficsit.app page texts for Conveyor Lift Auto-Connect Plus (ConveyorLiftAutoConnect). -->
+<!-- ficsit.app page texts for Better Vertical Auto-Connect (ConveyorLiftAutoConnect). -->
 
 # Name
 
-Conveyor Lift Auto-Connect Plus
+Better Vertical Auto-Connect
 
 # Mod reference
 
@@ -10,7 +10,7 @@ ConveyorLiftAutoConnect
 
 # SHORT DESCRIPTION
 
-Auto-connects conveyor lifts between stacked blueprints, without the split chains that crash saves, and places fast.
+Stacked blueprints connect themselves: lifts without save-crashing split chains, and pipes that connect even when you place fast.
 
 # FULL DESCRIPTION
 

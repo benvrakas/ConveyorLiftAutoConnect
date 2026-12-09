@@ -1,7 +1,8 @@
-# Conveyor Lift Auto-Connect Plus
+# Better Vertical Auto-Connect
 
 Automatically bridges aligned vertical conveyor endpoints across blueprint
-boundaries with vanilla Conveyor Lifts.
+boundaries with vanilla Conveyor Lifts, and makes the game's own pipe and belt
+auto-connect find everything in reach. Formerly Conveyor Lift Auto-Connect Plus.
 
 The mod is intended for vertically stacked blueprints where a conveyor path
 would otherwise need to be reconnected manually after every placement.
@@ -17,7 +18,10 @@ Mod reference `ConveyorLiftAutoConnect`. Based on
 - bridge holograms are spawned only for endpoints that have a target, and
   unchanged preview bridges are not reconfigured every frame, which removes the
   placement freeze that grew with the number of lifts;
-- the mod stays inactive when `VerticalConveyorAutoConnect` is also installed.
+- the mod stays inactive when `VerticalConveyorAutoConnect` is also installed;
+- since 1.2.0, vanilla pipe and belt auto-connect also sees buildables the build
+  gun never reported as nearby (for example ones that reached a multiplayer
+  client after the preview snapped into place).
 
 These changes were written with Anthropic Claude (Claude Code) and tested in
 game by benvrakas.

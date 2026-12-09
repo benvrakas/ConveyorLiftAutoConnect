@@ -1,8 +1,8 @@
 # Development notes
 
 This document describes how the mod is built and the invariants it relies on. Most of the vanilla behavior below was
-measured by ZeeOcho for Vertical Conveyor Auto-Connect; the code was restructured for Conveyor Lift Auto-Connect Plus
-2.x without changing that behavior.
+measured by ZeeOcho for Vertical Conveyor Auto-Connect; the code was restructured for Better Vertical Auto-Connect (then Conveyor Lift Auto-Connect Plus)
+1.1.x without changing that behavior.
 
 ## Source map
 
@@ -15,6 +15,7 @@ measured by ZeeOcho for Vertical Conveyor Auto-Connect; the code was restructure
 | `SeamLinker` | Construction: checks, links and verifies direct seams and generated lifts through `FSeamTransaction`, then regroups conveyor buckets. |
 | `SeamAudit` | Verbose-only next-tick check of links, buckets and chain actors. |
 | `LiftAutoConnectConfig` | The settings page (`UModConfiguration`) and the root game instance module that registers it. Properties are converted to SML's Blueprint widget classes before registration; the lift tier uses an enum dropdown whose names come from `SetEnumDisplayNameFn` in shipping builds. |
+| `NearbyBuildableFeed` | Around each blueprint preview update, registers the buildables inside the hologram's clearance detector that the build gun has not reported, for every open connection manager, and unregisters them afterwards. Verbose logging of the additions and of vanilla pipe state changes. |
 | `LiftAutoConnectManager` | The `FGBlueprintOpenConnectionManagerBase` implementation: one `FSeamState` per open blueprint endpoint, preview updates, snapping, the construct message and construction. |
 
 Private game members are reached only by the classes listed in `Config/AccessTransformers.ini`, each for the reason
@@ -154,6 +155,28 @@ one connected path; the next load can crash in the parallel factory tick (upstre
 seam conveyor whose bucket differs from a linked neighbor's is re-registered: `RemoveConveyor`, `AddConveyor`, then
 `mConveyorBucketGroupsDirty`, as vanilla `SplitConveyorGroupFromAttachment` does. `AddConveyor` only acts on the
 server.
+
+## Vanilla pipe and belt auto-connect
+
+Vanilla's `FGBlueprintOpenPipeConnectionManager` and `FGBlueprintOpenFactoryConnectionManager` only consider actors
+passed to `RegisterNearbyActor`, and `AFGBlueprintHologram::OnNearbyBuildableOverlapBegin` is the only caller. That
+comes from `UFGBuildGunStateBuild::BeginClearanceDetectorOverlap`, an overlap event of the hologram's clearance
+detector (a box of 1.5 times the hologram's clearance boxes). A buildable that appears or settles inside a detector
+that is not moving gets no new overlap event: with blueprint-proxy snapping the preview stands still, and on a
+multiplayer client the blueprint below arrives piece by piece after the snap. Its pipes were then never candidates,
+and the seam stayed open (seen as a client on a dedicated server, 2026-12).
+
+`AFGBlueprintHologram::PostHologramPlacement` is the only place that calls `UpdateAutomaticConnections` (checked in
+the 1.2.5.1 binary). The mod hooks it: before the call, `FNearbyBuildableFeed` queries
+`GetCollidingBuildablesInBoundingBox` over the detector's bounds and passes each buildable missing from
+`mNearbyBuildables` to `OnNearbyBuildableOverlapBegin`; after the call it passes the same ones to
+`OnNearbyBuildableOverlapEnd`. Nothing it adds outlives the call, so vanilla never holds a pointer to a buildable
+that is dismantled later, and the build gun's own begin/end pairs are untouched (`mNearbyBuildables` is
+`AddUnique`/`RemoveAll`; the managers ignore repeats). States keep their targets between updates as vanilla does.
+
+Vanilla matching itself is unchanged: candidates within 16 m whose forward vectors are within 91 degrees; a direct
+pipe connection needs the two ends within 1 cm and facing each other within 1 degree, otherwise a bridge pipeline is
+previewed.
 
 ## Networking
 

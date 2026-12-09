@@ -9,6 +9,7 @@
 #include "Interfaces/IPluginManager.h"
 #include "LiftAutoConnectManager.h"
 #include "LiftBridgeHologram.h"
+#include "NearbyBuildableFeed.h"
 #include "Patching/NativeHookManager.h"
 
 DEFINE_LOG_CATEGORY(LogConveyorLiftAutoConnect);
@@ -31,7 +32,7 @@ void FConveyorLiftAutoConnectModule::StartupModule()
 	if (OriginalMod.IsValid() && OriginalMod->IsEnabled())
 	{
 		UE_LOG(LogConveyorLiftAutoConnect, Error,
-			TEXT("VerticalConveyorAutoConnect is also installed, so Conveyor Lift Auto-Connect Plus stays inactive. Remove one of the two mods."));
+			TEXT("VerticalConveyorAutoConnect is also installed, so Better Vertical Auto-Connect stays inactive. Remove one of the two mods."));
 		return;
 	}
 
@@ -95,6 +96,22 @@ void FConveyorLiftAutoConnectModule::StartupModule()
 			}
 		});
 
+	// Gives vanilla's pipe and belt auto-connect every buildable in reach, not only those the build gun reported.
+	BlueprintPostHologramPlacementHook = SUBSCRIBE_METHOD_VIRTUAL(AFGBlueprintHologram::PostHologramPlacement,
+		GetMutableDefault<AFGBlueprintHologram>(),
+		[](auto& Scope, AFGBlueprintHologram* Hologram, const FHitResult& HitResult, bool bCallForChildren)
+		{
+			FNearbyBuildableFeed Feed(Hologram);
+			Scope(Hologram, HitResult, bCallForChildren);
+		});
+
+	BlueprintOpenConnectionStateChangedHook = SUBSCRIBE_METHOD_AFTER(AFGBlueprintHologram::OnOpenConnectionStateChanged,
+		[](AFGBlueprintHologram* /*Hologram*/, const TArray<UFGConnectionComponent*>& Connections,
+			UFGConnectionComponent* PreviousTarget, UFGConnectionComponent* NewTarget, bool bValid)
+		{
+			FNearbyBuildableFeed::LogPipeStateChange(Connections, PreviousTarget, NewTarget, bValid);
+		});
+
 	LiftCheckValidPlacementHook = SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorLiftHologram::CheckValidPlacement,
 		GetMutableDefault<AFGConveyorLiftHologram>(),
 		[](AFGConveyorLiftHologram* Hologram)
@@ -124,6 +141,16 @@ void FConveyorLiftAutoConnectModule::ShutdownModule()
 	{
 		UNSUBSCRIBE_METHOD(AFGConveyorLiftHologram::CheckValidPlacement, LiftCheckValidPlacementHook);
 		LiftCheckValidPlacementHook.Reset();
+	}
+	if (BlueprintPostHologramPlacementHook.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBlueprintHologram::PostHologramPlacement, BlueprintPostHologramPlacementHook);
+		BlueprintPostHologramPlacementHook.Reset();
+	}
+	if (BlueprintOpenConnectionStateChangedHook.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBlueprintHologram::OnOpenConnectionStateChanged, BlueprintOpenConnectionStateChangedHook);
+		BlueprintOpenConnectionStateChangedHook.Reset();
 	}
 }
 

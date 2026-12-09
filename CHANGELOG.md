@@ -4,6 +4,20 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
+### Added
+
+- `NearbyBuildableFeed`: around each blueprint preview update, every buildable inside the hologram's clearance
+  detector that the build gun had not reported is registered with all open connection managers, and unregistered
+  after the update. Vanilla pipe and belt auto-connect no longer misses buildables that appeared under a preview that
+  had already stopped moving (see `DEVELOPMENT.md`).
+- Verbose log lines for those additions and for vanilla pipe open-connection state changes.
+
+### Changed
+
+- Renamed to Better Vertical Auto-Connect. The mod reference, repository, module, classes and log category stay `ConveyorLiftAutoConnect`.
+
 ## [1.1.8] - 2026-11-21
 
 ### Changed

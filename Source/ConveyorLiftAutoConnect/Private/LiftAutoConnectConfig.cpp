@@ -102,7 +102,7 @@ namespace
 ULiftAutoConnectConfig::ULiftAutoConnectConfig()
 {
 	ConfigId = MakeConfigId();
-	DisplayName = LOCTEXT("ConfigName", "Conveyor Lift Auto-Connect Plus");
+	DisplayName = LOCTEXT("ConfigName", "Better Vertical Auto-Connect");
 	Description = LOCTEXT("ConfigDescription", "How generated lifts between stacked blueprints are chosen. These settings apply to the player placing the blueprint.");
 	RootSection = CreateDefaultSubobject<UConfigPropertySection>(TEXT("RootSection"));
 

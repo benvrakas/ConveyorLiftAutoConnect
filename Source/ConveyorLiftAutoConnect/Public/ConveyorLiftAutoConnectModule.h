@@ -21,4 +21,6 @@ private:
 	FDelegateHandle BlueprintSerializeConstructMessageHook;
 	FDelegateHandle ConstructHologramRequestHook;
 	FDelegateHandle LiftCheckValidPlacementHook;
+	FDelegateHandle BlueprintPostHologramPlacementHook;
+	FDelegateHandle BlueprintOpenConnectionStateChangedHook;
 };

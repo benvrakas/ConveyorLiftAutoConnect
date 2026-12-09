@@ -1,7 +1,7 @@
 # Test fixtures
 
 This directory contains in-game Satisfactory blueprints used as regression
-fixtures for Conveyor Lift Auto-Connect Plus.
+fixtures for Better Vertical Auto-Connect.
 
 The fixture blueprints are **test data**, not required by the packaged mod.
 They are stored in Git so the exact regression topology does not get lost as

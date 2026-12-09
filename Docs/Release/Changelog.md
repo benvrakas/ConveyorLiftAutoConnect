@@ -1,3 +1,15 @@
+# 1.2.0
+
+- New name: Better Vertical Auto-Connect (formerly Conveyor Lift Auto-Connect Plus). Nothing to reinstall; it is the same mod.
+- Fixed: pipes (and belts) at a blueprint seam sometimes stayed unconnected when blueprints were placed quickly, most
+  often in multiplayer. The game's own auto-connect only looked at buildables the build gun had noticed, and it
+  missed ones that appeared after the preview snapped into place. It now sees everything in reach.
+- Detailed log also records pipe auto-connect choices.
+
+# 1.1.8
+
+- For game 1.2.5.1 and SML 3.12.1.
+
 # 1.1.7
 
 - New icon.
