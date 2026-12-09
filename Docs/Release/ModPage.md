@@ -10,7 +10,7 @@ ConveyorLiftAutoConnect
 
 # SHORT DESCRIPTION
 
-Stacked blueprints connect themselves: lifts without save-crashing split chains, and pipes that connect even when you place fast.
+Stacked blueprints connect themselves: lifts without save-crashing split chains, and pipes that connect even when placed fast.
 
 # FULL DESCRIPTION
 
